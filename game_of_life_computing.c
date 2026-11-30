@@ -344,23 +344,13 @@ void free_block(g_block *block){
     free(block->next_block_content);
     free(block);
 }
-void is_block_changed(g_block*block){
-    for(uint8_t i = 0; i < 64; i++){
-        if(block->current_block_content[i] != block->next_block_content[i]){
-            block->flags |= BLOCK_CHANGED;
-            return;
-        }
-    }
-}
+
 void main_compute(Core *core){
     //iterate over the main list
     for(b_list *temp = &(core->main); temp != NULL; temp = temp->next){
         for(size_t i = 0; i < temp->used; i++){
             uint8_t mask = compute_block_avx512(temp->pointers[i]);
-            // check for change
-            if(temp->pointers[i]->render_block != NULL){
-                is_block_changed(temp->pointers[i]);
-            }
+
             g_block *tempb;
 
             // ==========================================

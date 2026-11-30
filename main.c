@@ -10,6 +10,7 @@
 #include "graphics.h"
 #include "timer.h"
 #include <math.h>
+#include "user_input.h"
 
 #define Sizeof_var(variable) printf(# variable "\t%d\n" , sizeof(variable));
 
@@ -48,9 +49,9 @@ int main()
 
     srand(time(NULL));
     // initialising core
-    Core core = init_core(32);
-    for(int i = -5; i < 5; i++){
-        for(int j = -5; j < 5; j++){
+    Core core = init_core(256);
+    for(int i = -20; i < 20; i++){
+        for(int j = -20; j < 20; j++){
             g_block *temp_g = init_block(i,j);
             //create_random_noise(temp_g);
             for(int ii = 0; ii < 64; ii++)
@@ -67,26 +68,25 @@ int main()
     Color y = YELLOW, b = BLACK;
 
 
-    frame = init_frame( y, b , 16,32, 1024, 1024);
-    frame.camera.target.x = 0;
-    frame.camera.target.y = 0;
-    frame.camera.zoom = 0.080;
+    frame = init_frame( y, b , 16,256, 1024, 1024);
+    frame.camera.zoom = 1.0/16;
     uint8_t frame_size_change =0 ;
     //printf("size of frame %d\t camera position x: %.2f y: %.2f\n", frame.list.used, frame.camera.target.x,frame.camera.target.y);
     //sleep(5);
+    SetTraceLogLevel(LOG_ERROR);
     InitWindow(64 * cell_size,64 * cell_size, "Game of life ");
     SetWindowState(FLAG_WINDOW_RESIZABLE);
     SetWindowState(FLAG_WINDOW_MAXIMIZED);
-    frame.window_size_x = GetScreenWidth();
-    frame.window_size_y = GetScreenHeight();
-    frame.camera.offset.x = frame.window_size_x / 2.0;
-    frame.camera.offset.y = frame.window_size_y / 2.0;
+    update_frame_size(&frame, GetScreenWidth(),GetScreenHeight());
     fetch_blocks(&frame,&core, 32);
 
 
 
+    //user input
+    init_user_input();
+
     // timing things
-    double Update_rate = 120.0,Frame_rate = 240.0;
+    double Update_rate = 60.0,Frame_rate = 60.0;
     U_t Updater,Renderer,UPS_tracker;
     Updater = init_timer(1/ Update_rate, 0);
     Renderer = init_timer(1/ Frame_rate, 0);
@@ -96,16 +96,21 @@ int main()
     clock_gettime(CLOCK_MONOTONIC, &Renderer.next_update);
     clock_gettime(CLOCK_MONOTONIC, &UPS_tracker.next_update);
     uint8_t pressed=0,released=0,upd = 0;
+
+
+
+
     //main loop
     for(uint64_t i = 1; WindowShouldClose() != 1; ){
         clock_gettime(CLOCK_MONOTONIC, &current);
         //drawing _____________________________________________________
         if(x_bigger_equal_y(current, Renderer.next_update)){
+            uint8_t user_input_flags = get_input(&core, &frame);
             if(IsWindowResized()){
-                frame.window_size_x = GetScreenWidth();
-                frame.window_size_y = GetScreenHeight();
-                frame.camera.offset.x = frame.window_size_x / 2.0;
-                frame.camera.offset.y = frame.window_size_y / 2.0;
+                user_input_flags |= CAMERA_MOVED;
+            }
+            if((user_input_flags & CAMERA_MOVED) != 0){
+                update_frame_size(&frame, GetScreenWidth(),GetScreenHeight());
 
                 fetch_blocks(&frame, &core, frame.size);
             }

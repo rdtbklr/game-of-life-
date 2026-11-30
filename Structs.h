@@ -18,8 +18,11 @@ enum NEIGHBOUR_CORNERS{
 };
 
 enum G_BLOCK_FLAGS{
-    BLOCK_EMPTY =   0b00000001,
-    BLOCK_CHANGED = 0b00000010
+    BLOCK_EMPTY =   0b00000001
+};
+
+enum USER_INPUT_FLAGS{
+    CAMERA_MOVED = 0b00000001
 };
 
 typedef struct Texture_Image_duo{
@@ -89,6 +92,20 @@ typedef struct UPS_Timer{
     struct timespec update_interval_t,next_update,delay;
     uint64_t head,size;
 }U_t;
+typedef struct Icon_Bitmap{
+    uint64_t *data;
+    uint16_t width,height;
+}Icon_m;
+enum Button_Types{
+    PLAY
+};
 
+typedef struct UI_Button{
+    struct Texture_Image_duo texture;
+    struct Icon_Bitmap bit_map;
+    float x,y;
+    float width,height;
+    uint8_t priority;
+}Button;
 
 #endif // STRUCTS_H

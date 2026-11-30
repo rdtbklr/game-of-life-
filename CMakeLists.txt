@@ -19,7 +19,20 @@ add_executable(game_of_life main.c
     user_input.c
     user_input.h
 )
-target_compile_options(game_of_life PRIVATE -march=native -O2)
+# Normal Release & RelWithDebInfo get full -march=native -O3 speed
+target_compile_options(game_of_life PRIVATE
+    # Applied to ALL build profiles (Debug, Release, RelWithDebInfo, etc.)
+    -march=native
+
+    # Applied ONLY to Debug
+    $<$<CONFIG:Debug>:-O0 -g>
+
+    # Applied ONLY to Release
+    $<$<CONFIG:Release>:-O3>
+
+    # Applied ONLY to RelWithDebInfo (for FlameGraph profiling)
+    $<$<CONFIG:RelWithDebInfo>:-O2 -g -fno-omit-frame-pointer>
+)
 target_link_libraries(game_of_life PRIVATE raylib)
 include(GNUInstallDirs)
 install(TARGETS game_of_life

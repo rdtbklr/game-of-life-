@@ -28,7 +28,7 @@ Camera2D init_camera(float x, float y){
     camera.rotation = 0;
     return camera;
 }
-Frame init_frame(Color alive_cell_color, Color Dead_cell_color, int cell_size, size_t size, size_t window_size_x, size_t window_size_y){
+Frame init_frame(Color alive_cell_color, Color Dead_cell_color, int cell_size, uint64_t size, uint64_t window_size_x, uint64_t window_size_y){
     Frame frame;
     frame.texture_buffer = init_Memory_Buffer_Stack(size);
     frame.alive_cell_color = alive_cell_color;
@@ -40,6 +40,12 @@ Frame init_frame(Color alive_cell_color, Color Dead_cell_color, int cell_size, s
     frame.window_size_x = window_size_x;
     frame.window_size_y = window_size_y;
     return frame;
+}
+void update_frame_size(Frame *frame,uint64_t new_width, uint64_t new_height){
+    frame->window_size_x = new_width;
+    frame->window_size_y = new_height;
+    frame->camera.offset.x = new_width / 2;
+    frame->camera.offset.y = new_height / 2;
 }
 
 ti_duo* create_Texture_Image_duo(){
@@ -176,10 +182,9 @@ void print_frame(Frame *frame){
             Vector2 v;
             v.x = temp->pointers[j]->x * 64*16;
             v.y = temp->pointers[j]->y * (-64)*16;
-            if((temp->pointers[j]->flags & BLOCK_CHANGED) != 0){
-                temp->pointers[j]->flags = temp->pointers[j]->flags & (~BLOCK_CHANGED);
-                update_block_texture(temp->pointers[j], frame->alive_cell_color, frame->Dead_cell_color);
-            }
+
+            update_block_texture(temp->pointers[j], frame->alive_cell_color, frame->Dead_cell_color);
+
             DrawTextureEx(temp->pointers[j]->render_block->txt,v, 0.0, 16, WHITE);
             //printf("printing (%d,%d)\n",temp->pointers[j]->x, temp->pointers[j]->y);
 
