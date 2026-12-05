@@ -13,5 +13,9 @@ enum mouse{
 };
 void init_user_input();
 uint8_t get_input(Core *core, Frame *frame);
+uint8_t use_input(Core *core, Frame *frame);
+uint8_t ispaused();
+uint8_t isunpaussed();
+uint8_t isstep();
 
 #endif // USER_INPUT_H

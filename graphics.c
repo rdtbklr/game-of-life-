@@ -83,9 +83,9 @@ void delete_Texture_Image_duo(ti_duo *duo){
 void fetch_blocks(Frame *frame, Core *core, size_t size){
     double width = frame->window_size_x / frame->camera.zoom;
     double height = frame->window_size_y / frame->camera.zoom;
-    int64_t x1 = mceiling((frame->camera.target.x - width / 2) / (64 * frame->cell_size));
+    int64_t x1 = mfloor((frame->camera.target.x - width / 2) / (64 * frame->cell_size));
     int64_t y1 = mfloor((frame->camera.target.y - height / 2) / (64 * frame->cell_size));
-    int64_t x2 = mceiling((frame->camera.target.x + width / 2) / (64 * frame->cell_size));
+    int64_t x2 = mfloor((frame->camera.target.x + width / 2) / (64 * frame->cell_size));
     int64_t y2 = mfloor((frame->camera.target.y + height / 2) / (64 * frame->cell_size));
     //printf("(%d,%d)\t(%d,%d)\n",x1,y1,x2,y2);
     //set minimum size for list

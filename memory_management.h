@@ -172,7 +172,7 @@ static struct Memory_Buffer_Stack init_Memory_Buffer_Stack(uint64_t size){
     memb stack;
     stack.pointers = (void**) calloc(size, sizeof(void**));
     stack.size = size;
-    stack.used;
+    stack.used = 0;
     return stack;
 }
 static inline uint8_t change_size_memb(memb* stack, uint64_t size){

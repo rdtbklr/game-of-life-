@@ -23,26 +23,7 @@ void swap_pointers(g_block *block){
     block->current_block_content = block->next_block_content;
     block->next_block_content = temp;
 }
-struct timespec* smallest(struct timespec *x, struct timespec *y, struct timespec *z){
-    if(x_bigger_equal_y(*x, *y))
-    {
-        if(x_bigger_equal_y(*y,*z))
-        {
-            return z;
-        }else
-        {
-            return y;
-        }
-    }else{
-        if(x_bigger_equal_y(*x,*z))
-        {
-            return z;
-        }else
-        {
-            return x;
-        }
-    }
-}
+
 
 int main()
 {
@@ -50,14 +31,15 @@ int main()
     srand(time(NULL));
     // initialising core
     Core core = init_core(256);
-    for(int i = -20; i < 20; i++){
-        for(int j = -20; j < 20; j++){
+    for(int i = -10; i < 10; i++){
+        for(int j = -10; j < 10; j++){
             g_block *temp_g = init_block(i,j);
-            //create_random_noise(temp_g);
+            create_random_noise(temp_g);
+            /*
             for(int ii = 0; ii < 64; ii++)
             {
                 temp_g->current_block_content[ii] = 0xFFFFFFFFFFFFFFFF;
-            }
+            }*/
             add_block(&core, temp_g);
         }
     }
@@ -105,7 +87,11 @@ int main()
         clock_gettime(CLOCK_MONOTONIC, &current);
         //drawing _____________________________________________________
         if(x_bigger_equal_y(current, Renderer.next_update)){
-            uint8_t user_input_flags = get_input(&core, &frame);
+            get_input(&core, &frame);
+
+
+            BeginDrawing();
+            uint8_t user_input_flags = use_input(&core, &frame);
             if(IsWindowResized()){
                 user_input_flags |= CAMERA_MOVED;
             }
@@ -114,8 +100,6 @@ int main()
 
                 fetch_blocks(&frame, &core, frame.size);
             }
-
-            BeginDrawing();
             print_frame(&frame);
 
             DrawText(TextFormat("%d\n0.1s %.2f\n1s %.2f\n10s %.2f",core.main.used, fetch_n(UPS_tracker, 1), fetch_n(UPS_tracker, 10), fetch_n(UPS_tracker, 100)), 120, 0, 20, LIME);
@@ -126,7 +110,7 @@ int main()
             current = temp_t;
         }
         // computing _____________________________________________________
-        if(x_bigger_equal_y(current, Updater.next_update)){
+        if((x_bigger_equal_y(current, Updater.next_update) && ispaused() == 0) || (isstep() == 1 && ispaused() == 1)){
 
             main_compute(&core);//gets the next state of the simulation and creates new blocks but does not empty the create next
             swap_pointers_core(&core);
@@ -144,6 +128,9 @@ int main()
 
 
             //time stuff
+            if(isunpaussed()){
+                clock_gettime(CLOCK_MONOTONIC, &Updater.next_update);
+            }
             next_update_absolute(&Updater);
             i++;
         }
@@ -155,9 +142,18 @@ int main()
         }
 
         // sleeping _____________________________________________________
-        temp_t = *smallest(&Updater.next_update/*&Renderer.next_update*/, &Renderer.next_update, &UPS_tracker.next_update);
+        temp_t = get_smaller(Renderer.next_update, UPS_tracker.next_update);
+        if(ispaused() == 0){
+            temp_t = get_smaller(temp_t, Updater.next_update);
+        }
         if(spin_wait(current, &temp_t, minimum_wait)){
             clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &temp_t, 0);
+        }
+    }
+    for(int i = 0; i < core.main.used ; i++){
+        for(int j = i + 1; j < core.main.used; j++){
+            if(core.main.pointers[i]->x == core.main.pointers[j]->x && core.main.pointers[i]->y == core.main.pointers[j]->y)
+                printf("there are duplicates/n");
         }
     }
     printf("size of core %d\n", core.main.used);

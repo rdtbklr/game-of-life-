@@ -16,6 +16,6 @@ void change_update_interval(U_t *t, double update_interval);
 void free_U_t(U_t t);
 uint8_t x_bigger_equal_y(struct timespec x, struct timespec y);
 uint8_t spin_wait(struct timespec current, struct timespec *next, struct timespec min_wait);
-
+struct timespec get_smaller(struct timespec t1, struct timespec t2);
 
 #endif // TIMER_H

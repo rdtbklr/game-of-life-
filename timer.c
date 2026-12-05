@@ -88,3 +88,10 @@ void free_U_t(U_t t){
         free(t.queue);
     }
 }
+struct timespec get_smaller(struct timespec t1, struct timespec t2)
+{
+    if(x_bigger_equal_y(t1,t2) == 1){
+        return t2;
+    }
+    return t1;
+}
